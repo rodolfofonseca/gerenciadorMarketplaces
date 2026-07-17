@@ -1,0 +1,74 @@
+classDiagram
+class Empresa{
+    - codigo_empresa serial
+    - nome_empresa varchar 50
+    - cnpj_empresa varchar 14
+}
+
+class Usuario{
+    - codigo_usuario serial
+    - codigo_empresa int
+    - nome_usuario varchar 50
+    - email_usuario varchar 50
+    - funcao varchar 15
+    - senha text
+    - status_usuario bool
+    - avatar_usuario text
+}
+
+class CategoriaProduto{
+    - codigo_categoria_produto serial
+    - codigo_empresa int
+    - descricao_categoria_produto varchar 20
+    - status_categoria_produto bool
+}
+
+class Produto{
+    - codigo_produto serial
+    - codigo_empresa int
+    - codigo_categoria_produto int
+    - nome_produto varchar 50
+    - descricao_produto text
+    - valor_compra numeric 10,2
+    - valor_venda numeric 10,2
+    - foto_produto text
+    - status_produto bool
+}
+
+class Loja{
+
+}
+
+class MovimentacaEstoque{
+
+}
+
+class Anuncio{
+
+}
+
+class Venda{
+
+}
+
+class VendaItem{
+
+}
+
+Empresa -- Usuario
+Empresa -- Anuncio
+Empresa -- Produto
+Empresa -- Loja
+Empresa -- CategoriaProduto
+
+CategoriaProduto -- Produto
+
+Produto -- Anuncio
+Produto -- MovimentacaEstoque
+
+Loja -- Venda
+
+Venda -- VendaItem
+
+VendaItem -- Produto
+VendaItem -- Anuncio
