@@ -79,7 +79,7 @@ function validar_retorno(retorno, endereco = '', versao = 0, rota = 'index') {
 
   if (endereco != '') {
     window.setTimeout(function () {
-      window.location.href = sistema.url(endereco, { 'rota': rota });
+      window.location.href = sistema.url(endereco);
     }, 2500);
   }
 }

@@ -32,10 +32,11 @@ function rota($procurar = 'index')
  * */
 function router_add($rota, $pagina)
 {
-  $rota_atual = $_REQUEST['rota'] ?? 'index';
-  if ($rota_atual == $rota) {
-    call_user_func($pagina);
-    exit;
-  }
+    $rota_atual = trim($_GET['rota'] ?? 'index', '/');
+
+    if ($rota_atual === $rota) {
+        call_user_func($pagina);
+        exit;
+    }
 }
 ?>

@@ -1174,17 +1174,17 @@ var sistema = (function (window) {
             }
             catch (e) { }
         }),
-        url: (function (endereco, params) {
-            var url = sistema.replace('\\', '/', window.location.href);
-            var opt = [];
-            url = (url.indexOf('?') > 0) ? url.substr(0, url.indexOf('?') + 1) : url;
-            for (var key in params) {
-                opt.push(key + '=' + params[key]);
+        url: (function (rota = '', params = {}) {
+            let base = window.location.origin;
+        
+            let url = base + rota;
+        
+            const query = new URLSearchParams(params).toString();
+        
+            if (query) {
+                url += '?' + query;
             }
-            url = url.substr(0, url.lastIndexOf('/')) + endereco;
-            if (opt.length > 0) {
-                url = url + '?' + opt.join('&');
-            }
+        
             return url;
         }),
         loader: (function (show) {

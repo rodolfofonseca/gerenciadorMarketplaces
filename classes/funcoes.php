@@ -80,7 +80,7 @@ function sql_build_where(array $filtro = []): array
 /**
  * Executa query preparada
  */
-function sql_execute(string $sql, array $params = [])
+function sql_execute(string $sql, array $params = [], $retornar_id = false)
 {
     $pdo = conectarPostgres();
 
@@ -113,10 +113,19 @@ function sql_execute(string $sql, array $params = [])
 
     $stmt->execute();
 
-    return [
-        'pdo' => $pdo,
-        'stmt' => $stmt
-    ];
+    if($retornar_id == false){
+        return [
+            'pdo' => $pdo,
+            'stmt' => $stmt
+        ];
+    }else{
+        $id = $pdo->lastInsertId();
+        return [
+            'pdo' => $pdo,
+            'stmt' => $stmt,
+            'id' => $id
+        ];
+    }
 }
 
 /**
@@ -125,7 +134,8 @@ function sql_execute(string $sql, array $params = [])
 function model_insert(
     string $tabela,
     array $dados,
-    bool $return_type = true
+    bool $return_type = true,
+    string $campo_id = 'id'
 ) {
     try {
 
@@ -140,15 +150,14 @@ function model_insert(
         }
 
         $sql = sprintf(
-            'INSERT INTO %s (%s) VALUES (%s);',
+            'INSERT INTO %s (%s) VALUES (%s) RETURNING %s;',
             $tabela,
             implode(', ', $colunas),
-            implode(', ', $placeholders)
+            implode(', ', $placeholders),
+            sql_identifier($campo_id)
         );
 
-        // file_put_contents('json.json', json_encode(['sql' => $sql, 'dados' => $dados]));
-
-        $exec = sql_execute($sql, $dados);
+        $retorno = sql_execute($sql, $dados, true); // fetch
 
         $status = true;
 
@@ -157,7 +166,9 @@ function model_insert(
         }
 
         return [
-            'status' => $status
+            'status' => $status,
+            'id' => $retorno[$campo_id],
+            'retorno' => $retorno
         ];
 
     } catch (Throwable $e) {
