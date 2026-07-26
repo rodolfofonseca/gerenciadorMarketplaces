@@ -3,7 +3,7 @@
  * @param {string} mensagem 
  */
 function alerta_campo_vazio(mensagem) {
-  Swal.fire('ATENÇÃO', mensagem, 'warning');
+  Swal.fire('ATENÇÃO', 'O campo: '+mensagem+' não pode ser vazio!', 'warning');
 }
 
 /**
@@ -69,7 +69,23 @@ function validar_acesso_administrador(tipo_usuario) {
 function validar_retorno(retorno, endereco = '', versao = 0, rota = 'index') {
   if (versao == 0) {
     if (retorno.status == true) {
-      this.Swal.fire({ title: "SUCESSO NA OPERAÇÃO!", text: "Operação realizada com sucesso!", icon: "success" });
+      // this.Swal.fire({ title: "SUCESSO NA OPERAÇÃO!", text: "Operação realizada com sucesso!", icon: "success" });
+
+      Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+          toast.onmouseenter = Swal.stopTimer;
+          toast.onmouseleave = Swal.resumeTimer;
+        }
+      }).fire({
+        icon: "success",
+        title: "Operação realizada com sucesso!"
+      });
+
     } else {
       this.Swal.fire({ title: "FALHA NA OPERAÇÃO!", text: "Erro durante o processo, tente mais tarde!", icon: "error" });
     }
@@ -77,7 +93,7 @@ function validar_retorno(retorno, endereco = '', versao = 0, rota = 'index') {
     this.Swal.fire({ title: retorno.titulo, text: retorno.mensagem, icon: retorno.icone });
   }
 
-  if (endereco != '') {
+  if (endereco != '' && retorno.status == true) {
     window.setTimeout(function () {
       window.location.href = sistema.url(endereco);
     }, 2500);
@@ -93,107 +109,6 @@ function decodeHTML(html) {
   const txt = document.createElement("textarea");
   txt.innerHTML = html;
   return txt.value;
-}
-
-/**
- * Função resposável por adicionar a mascara de contas contábeis aos campos passados
- * @param {object} campo 
- * @returns 
- */
-function mascara_conta(campo) {
-  var conta = campo.value;
-
-  if (existe(campo)) {
-    conta = strReplace(".", "", conta);
-
-    if (conta.length == 0) {
-      conta = "";
-    } else if (conta.length == 1) {
-      if (conta == 0) {
-        conta = '0';
-        return false;
-      } else {
-        conta = conta + "0000000000000000";
-      }
-
-    } else if (conta.length == 2) {
-      conta = conta + "000000000000000";
-
-    } else if (conta.length == 3) {
-      conta = conta + "00000000000000";
-
-    } else if (conta.length == 4) {
-      conta = conta + "0000000000000";
-
-    } else if (conta.length == 5) {
-      conta = conta + "000000000000";
-
-    } else if (conta.length == 6) {
-      conta = conta + "00000000000";
-
-    } else if (conta.length == 7) {
-      conta = conta + "0000000000";
-
-    } else if (conta.length == 8) {
-      conta = conta + "000000000";
-
-    } else if (conta.length == 9) {
-      conta = conta + "00000000";
-
-    } else if (conta.length == 10) {
-      conta = conta + "0000000";
-
-    } else if (conta.length == 11) {
-      conta = conta + "000000";
-
-    } else if (conta.length == 12) {
-      conta = conta + "00000";
-
-    } else if (conta.length == 13) {
-      conta = conta + "0000";
-
-    } else if (conta.length == 14) {
-      conta = conta + "000";
-
-    } else if (conta.length == 15) {
-      conta = conta + "00";
-
-    } else if (conta.length == 16) {
-      conta = conta + "0";
-
-    } else if (conta.length == 17) {
-      conta = conta + "";
-    }
-  }
-
-  if ((campo.value).length !== 0) {
-    conta = conta.substr(0, 1) + '.' +
-      conta.substr(1, 1) + '.' +
-      conta.substr(2, 2) + '.' +
-      conta.substr(4, 3) + '.' +
-      conta.substr(7, 4) + '.' +
-      conta.substr(11, 6);
-  }
-
-  campo.value = conta;
-}
-
-/**
- * Função responsável por fazer a identação da conta contábil de acordo com o seu grau
- * @param {int} conta_grau 
- * @param {string} conta_contabil 
- * @returns 
- */
-function validar_grau_conta(conta_grau, conta_contabil) {
-  if (conta_grau == 1) {
-    return conta_contabil;
-  } else {
-    for (let contador = 1; contador < conta_grau; contador++) {
-      conta_contabil = '&nbsp;&nbsp;&nbsp;&nbsp;' + conta_contabil;
-    }
-
-    return conta_contabil;
-  }
 }
 
 /**
@@ -240,14 +155,14 @@ function validar_campo(campo, div, status = true, mensagem = '', usar_div = true
   if (status == true) {
     campo.classList.remove('is-invalid');
 
-    if(usar_div == true){
+    if (usar_div == true) {
       div.style.display = 'none';
     }
   } else {
     alerta_campo_vazio(mensagem);
     campo.classList.add('is-invalid');
 
-    if(usar_div == true){
+    if (usar_div == true) {
       div.style.display = 'block';
     }
   }
@@ -383,8 +298,60 @@ function diferenca_datas(timestamp, diferenca) {
  */
 function adicionar(objeto, chave, valor) {
   if (valor !== '') {
-      objeto[chave] = valor;
+    objeto[chave] = valor;
   }
-  
+
   return objeto;
+}
+
+/**
+ * Função responsável por abrir os modais
+ * @param {string} id 
+ */
+function abrir_modal(id) {
+  $.magnificPopup.open({
+    items: {
+      src: id
+    },
+    type: 'inline',
+    removalDelay: 300,
+    mainClass: 'my-mfp-slide-bottom',
+    closeOnBgClick: false,   // Não fecha ao clicar fora
+    enableEscapeKey: false,  // Não fecha com ESC
+    showCloseBtn: false      // (Opcional) Esconde o X
+  });
+}
+
+/**
+ * Função responsável por fechar o os modais
+ */
+function fechar_modal(){
+  $.magnificPopup.close();
+}
+
+/**
+ * Função responsável por gerar o botao de ação dentro do sistema
+ * @returns 
+ */
+function gerar_botao_acao(){
+  let botao_acao =document.createElement('button');
+  let i = document.createElement('i');
+
+  botao_acao.classList.add('btn');
+  botao_acao.classList.add('btn-white');
+  botao_acao.classList.add('btn-sm');
+  botao_acao.classList.add('btn-shadow');
+  botao_acao.classList.add('btn-icon');
+  botao_acao.classList.add('waver-effect');
+  botao_acao.classList.add('dropdown-toggle');
+
+  botao_acao.setAttribute('data-bs-toggle', 'dropdown');
+  botao_acao.setAttribute('aria-expanded', false);
+
+  i.classList.add('fi');
+  i.classList.add('fi-rr-menu-dots');
+
+  botao_acao.appendChild(i);
+
+  return botao_acao;
 }

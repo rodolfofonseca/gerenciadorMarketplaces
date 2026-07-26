@@ -122,7 +122,10 @@
   font-weight: bold;
 }
 
-.invalid-feedback{
-  display:none !important;
-  text-align: left !important;
+.mostra{
+  display: block !important;
+}
+
+.escode{
+  display: none !important;
 }

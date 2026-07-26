@@ -1,7 +1,7 @@
 <?php
-define('HOST', 'localhost');
+define('HOST', '65.108.59.242');
 define('BANCO', 'gm');
 define('USUARIO', 'postgres');
-define('SENHA', 'TayRod01052025');
-define('PORTA', 5432);
+define('SENHA', 'WD1ZANXbV2TNWVmMhnV4o5aQlcxdpS1jmuKm6YaNyUQh2Wu71zFqazcfBMbFQwgE');
+define('PORTA', 4440);
 ?>

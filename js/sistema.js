@@ -2,23 +2,30 @@ var sistema = (function (window) {
     ;
     var sistema = {
         topo: (function () {
-            var el_frame = null;
-            if (window.frames['FrameCorpo']) {
-                el_frame = window;
+
+            let atual = window;
+
+            for (let i = 0; i < 5; i++) {
+
+                try {
+
+                    if (atual.frames && atual.frames['FrameCorpo']) {
+                        return atual;
+                    }
+
+                    if (atual === atual.parent) {
+                        break;
+                    }
+
+                    atual = atual.parent;
+
+                } catch (e) {
+                    // Bloqueado por política de mesma origem (Same Origin Policy)
+                    break;
+                }
             }
-            else if (window.parent.frames['FrameCorpo']) {
-                el_frame = window.parent;
-            }
-            else if (window.parent.parent.frames['FrameCorpo']) {
-                el_frame = window.parent.parent;
-            }
-            else if (window.parent.parent.parent.frames['FrameCorpo']) {
-                el_frame = window.parent.parent;
-            }
-            else if (window.parent.parent.parent.parent.frames['FrameCorpo']) {
-                el_frame = window.parent.parent.parent.parent;
-            }
-            return el_frame;
+
+            return window;
         }),
         is_string: (function (elemento) {
             return (typeof elemento === "string");
@@ -288,11 +295,11 @@ var sistema = (function (window) {
         }),
         cortar_string: function (texto, tamanho) {
             texto = (texto ?? '').toString().trim();
-        
+
             if (texto.length <= tamanho) {
                 return texto;
             }
-        
+
             return texto.slice(0, tamanho) + '...';
         },
         gerar_botao: (function (id_botao, texto, classe, funcao = '') {
@@ -511,39 +518,39 @@ var sistema = (function (window) {
             if (!dataHora) {
                 return '';
             }
-        
+
             const data = new Date(dataHora.replace(' ', 'T'));
-        
+
             const dia = String(data.getDate()).padStart(2, '0');
             const mes = String(data.getMonth() + 1).padStart(2, '0');
             const ano = data.getFullYear();
-        
+
             let dataFormatada = '';
-        
+
             if (formato.toLowerCase() === 'us') {
                 dataFormatada = `${ano}-${mes}-${dia}`;
             } else {
                 dataFormatada = `${dia}/${mes}/${ano}`;
             }
-        
+
             if (!hora) {
                 return dataFormatada;
             }
-        
+
             const h = String(data.getHours()).padStart(2, '0');
             const m = String(data.getMinutes()).padStart(2, '0');
             const s = String(data.getSeconds()).padStart(2, '0');
-        
+
             return `${dataFormatada} ${h}:${m}:${s}`;
         }),
-        download:(function(nome_arquivo = 'nome_arquivo', link_arquivo = ''){
-            if(link_arquivo == ''){
+        download: (function (nome_arquivo = 'nome_arquivo', link_arquivo = '') {
+            if (link_arquivo == '') {
                 return false;
-            }else{
-                if(nome_arquivo == ''){
+            } else {
+                if (nome_arquivo == '') {
                     nome_arquivo = Date.now();
                 }
-                
+
                 let link = document.createElement('a');
                 link.href = link_arquivo;
                 link.download = nome_arquivo;
@@ -1015,10 +1022,10 @@ var sistema = (function (window) {
                 else if (element.getAttribute('sistema-mask') == 'telefone') {
                     element.removeEventListener('blur', sistema.validation.telefone, true);
                     element.addEventListener('blur', sistema.validation.telefone, true);
-                }else if (element.getAttribute('sistema-mask') == 'conta-contabil') {
+                } else if (element.getAttribute('sistema-mask') == 'conta-contabil') {
                     element.removeEventListener('keydown', sistema.listeners.conta_contabil, true);
                     element.addEventListener('keydown', sistema.listeners.conta_contabil, true);
-                
+
                     element.removeEventListener('blur', sistema.validation.conta_contabil, true);
                     element.addEventListener('blur', sistema.validation.conta_contabil, true);
                 }
@@ -1176,15 +1183,15 @@ var sistema = (function (window) {
         }),
         url: (function (rota = '', params = {}) {
             let base = window.location.origin;
-        
+
             let url = base + rota;
-        
+
             const query = new URLSearchParams(params).toString();
-        
+
             if (query) {
                 url += '?' + query;
             }
-        
+
             return url;
         }),
         loader: (function (show) {
@@ -1225,7 +1232,15 @@ var sistema = (function (window) {
                 fr.setAttribute('src', '#');
                 fr.setAttribute('style', 'display: none');
                 sistema.element('body').appendChild(fr);
-                var doc = fr.contentDocument || fr.contentWindow.document;
+                let doc;
+
+                try {
+                    doc = fr.contentDocument || fr.contentWindow.document;
+                } catch (e) {
+                    console.error('Erro ao acessar o iframe:', e);
+                    sistema.remove(fr);
+                    return;
+                }
                 var doc_body = doc.body;
                 var fm = doc.createElement('form');
                 fm.setAttribute('id', 'fake-ajax-form-' + sistema.date('u'));
@@ -1243,24 +1258,39 @@ var sistema = (function (window) {
                 doc_body.appendChild(fm);
                 if (fm.id == HTMLTextAreaElement) console.log(" É um objeto text: " + fm.id);
                 doc_body.querySelector('#' + fm.id).submit();
-                fr.onload = (function () {
-                    var doc = (fr.contentDocument || fr.contentWindow.document);
+                fr.onload = function () {
+
+                    let doc;
+
+                    try {
+                        doc = fr.contentDocument || fr.contentWindow.document;
+                    } catch (e) {
+                        console.error('Erro ao acessar resposta do iframe:', e);
+
+                        if (loader) {
+                            sistema.loader(false);
+                        }
+
+                        sistema.remove(fr);
+                        return;
+                    }
+
                     if (parse) {
                         try {
                             complete(JSON.parse(doc.body.innerHTML));
+                        } catch (e) {
+                            console.error('ERRO AO INTERPRETAR RESPOSTA', e, doc.body.innerHTML);
                         }
-                        catch (e) {
-                            console.log('ERRO AO INTERPRETAR RESPOSTA', e, '\n', doc.body.innerHTML);
-                        }
-                    }
-                    else {
+                    } else {
                         complete(doc.body.innerHTML);
                     }
+
                     if (loader) {
                         sistema.loader(false);
                     }
+
                     sistema.remove(fr);
-                });
+                };
             }),
             post: (function (url, data, complete, loader) {
                 if (loader === void 0) { loader = true; }

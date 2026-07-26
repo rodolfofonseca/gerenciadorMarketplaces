@@ -156,10 +156,12 @@ function model_insert(
             implode(', ', $placeholders),
             sql_identifier($campo_id)
         );
+        // file_put_contents('json.json', json_encode(['parametros' => $dados, 'sql' => $sql, 'retorno' => '$retorno', 'return_type' => $return_type]));
 
-        $retorno = sql_execute($sql, $dados, true); // fetch
+        $retorno = sql_execute($sql, $dados, true);
 
         $status = true;
+
 
         if ($return_type) {
             return $status;

@@ -7,7 +7,7 @@ require_once 'modelos/Usuario.php';
  */
 router_add('cadastro_usuario_completo', function(){
     $objeto_usuario = new Usuario();
-    
+
     echo json_encode((array) ['status' => (bool) $objeto_usuario->cadastro_usuario_completo($_REQUEST)], JSON_UNESCAPED_UNICODE);
 });
 
@@ -15,297 +15,176 @@ router_add('cadastro_usuario_completo', function(){
  * Rota responsável por fazer o login no sistema
  */
 router_add('login_sistema', function(){
+    session_start();
+
     $objeto_usuario = new Usuario();
 
-    echo json_encode(['dados' => (array) $objeto_usuario->login_sistema($_REQUEST)]);
+    $retorno_login = (array) $objeto_usuario->login_sistema($_REQUEST);
+
+    if($retorno_login['status'] == true){
+        $_SESSION['codigo_usuario'] = (int) intval($retorno_login['usuario']['codigo_usuario'], 10);
+        $_SESSION['codigo_empresa'] = (int) intval($retorno_login['usuario']['codigo_empresa'], 10);
+        $_SESSION['nome_usuario'] = (string) $retorno_login['usuario']['nome_usuario'];
+        $_SESSION['email_usuario'] = (string) $retorno_login['usuario']['email_usuario'];
+        $_SESSION['funcao_usuario'] = (string) $retorno_login['usuario']['funcao_usuario'];
+        $_SESSION['avatar_usuario'] = (string) $retorno_login['usuario']['avatar_usuario'];
+
+        header('Location: system_dashboard');
+    }else{
+        header('Location: index');
+    }
 });
 
-/**
- * Rota que é executada sempre que o ususário será cadastrado do zero, gerando até uma nova empresa.
- */
-router_add('cadastro_usuario', function () {
-    ?>
-
-    <!doctype html>
-    <html class="fixed">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="keywords" content="GM Gerenciador de marktplaces" />
-        <meta name="description" content="GM - Gerenciador Marktplaces">
-        <meta name="author" content="rodolfofonseca01@gmail.com">
-        <link rel="shortcut icon" type="image/x-icon" href="img/icone.ico">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-        <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800|Shadows+Into+Light"
-            rel="stylesheet" type="text/css">
-        <title>Gerenciador de Marktplace</title>
-        <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.css" />
-        <link rel="stylesheet" href="vendor/animate/animate.compat.css">
-        <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css" />
-        <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css" />
-        <link rel="stylesheet" href="vendor/magnific-popup/magnific-popup.css" />
-        <link rel="stylesheet" href="vendor/bootstrap-datepicker/css/bootstrap-datepicker3.css" />
-        <link rel="stylesheet" href="css/theme.css" />
-        <link rel="stylesheet" href="css/custom.css">
-        <link rel="stylesheet" href="css/alerta_css.css">
-        <link rel="stylesheet" href="css/estilo.css">
-        <script src="vendor/modernizr/modernizr.js"></script>
-        <script src="master/style-switcher/style.switcher.localstorage.js"></script>
-        <script src="js/sistema.js"></script>
-        <script src="js/alerta.js"></script>
-        <script src="js/userJs.js"></script>
-    </head>
-
-    <body>
-    <div class="loader-modal" id="loader">
-			<div class="spinner-grow text-light m-2" role="status">
-				<span class="visually-hidden">Carregando...</span>
-			</div>
-		</div>
-		<div class="main-wrapper">
-        <section class="body-sign">
-            <div class="center-sign">
-                <a class="logo float-start">
-                    <img src="img/logo.png" height="70" alt="GM" />
-                </a>
-                <div class="panel card-sign">
-                    <div class="card-title-sign mt-3 text-end">
-                        <h2 class="title text-uppercase font-weight-bold m-0"><i
-                                class="bx bx-user-circle me-1 text-6 position-relative top-5"></i> Cadastre-se</h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="form-group mb-3">
-                            <label>Nome</label>
-                            <input type="text" class="form-control form-control-lg" id="nome_usuario" />
-                        </div>
-                        <div class="form-group mb-3">
-                            <label>Email</label>
-                            <input type="email" class="form-control form-control-lg" id="email_usuario" />
-                        </div>
-                        <div class="form-group mb-0">
-                            <div class="row">
-                                <div class="col-sm-6 mb-3">
-                                    <label>Senha</label>
-                                    <input type="password" class="form-control form-control-lg" id="senha_usuario" />
-                                </div>
-                                <div class="col-sm-6 mb-3">
-                                    <label>Confirme a senha</label>
-                                    <input type="password" class="form-control form-control-lg"
-                                        id="senha_usuario_confirmacao" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-8">
-                                <div class="checkbox-custom checkbox-default">
-                                    <input id="termos_uso" name="agreeterms" type="checkbox" />
-                                    <label for="termos_uso">Eu aceito <a href="#">os termos de uso</a></label>
-                                </div>
-                            </div>
-                            <div class="col-sm-4 text-end">
-                                <button type="submit" class="btn btn-primary mt-2" onclick="cadastro();">Cadastrar</button>
-                            </div>
-                        </div>
-                        <p class="text-center">Já possui uma conta? <a onclick="pagina_login();" style="cursor: pointer;">Login!</a></p>
-                    </div>
-                </div>
-                <p class="text-center text-muted mt-3 mb-3">&copy; Copyright 2026. Todos os direitos reservados.</p>
-            </div>
-        </section>
-        <script>
-            /**
-             * Função responsável por validar os dados e realizar o cadastro do usuário no sistema
-             */
-            function cadastro(){
-                let nome_usuario = document.querySelector('#nome_usuario').value;
-                let email_usuario = document.querySelector('#email_usuario').value;
-                let senha_usuario = document.querySelector('#senha_usuario').value;
-                let re_digite_senha = document.querySelector('#senha_usuario_confirmacao').value;
-
-                if(senha_usuario != re_digite_senha){
-                    Swal.fire({'title':'Senha Não Confere', 'text':'As senhas digitadas não são iguais.', 'icon':'error'});
-                    return;
-                }
-
-                if(email_usuario == ''){
-                    Swal.fire({'title':'Campo Vazio', 'text':'O email não pode ser vazio!', 'icon':'error'});
-                    return;
-                }
-
-                sistema.request.post('/cadastro_usuario_completo', {'nome_usuario':nome_usuario, 'email_usuario':email_usuario, 'senha_usuario':senha_usuario}, function(retorno){
-                    validar_retorno(retorno, '/');
-                });
-            }
-
-            /**
-             * Função que redireciona para o login do sistema.
-             */
-            function pagina_login(){
-                window.location.href = sistema.url('/');
-            }
-        </script>
-        <script src="vendor/jquery/jquery.js"></script>
-        <script src="vendor/jquery-browser-mobile/jquery.browser.mobile.js"></script>
-        <script src="vendor/jquery-cookie/jquery.cookie.js"></script>
-        <script src="master/style-switcher/style.switcher.js"></script>
-        <script src="vendor/popper/umd/popper.min.html"></script>
-        <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-        <script src="vendor/bootstrap-datepicker/js/bootstrap-datepicker.js"></script>
-        <script src="vendor/common/common.js"></script>
-        <script src="vendor/nanoscroller/nanoscroller.js"></script>
-        <script src="vendor/magnific-popup/jquery.magnific-popup.js"></script>
-        <script src="vendor/jquery-placeholder/jquery.placeholder.js"></script>
-        <script src="js/theme.js"></script>
-        <script src="js/custom.js"></script>
-        <script src="js/theme.init.js"></script>
-        <script>
-            document.querySelector("#loader").style.display = "none";
-        </script>
-    </body>
-
-    </html>
-    <?php
-});
-
-/**
- * Primeira rota executada no sistema, 
- */
 router_add('index', function () {
     ?>
 
-    <!doctype html>
-    <html class="fixed">
+    <!DOCTYPE html>
+    <html lang="pt">
 
     <head>
-        <meta charset="UTF-8">
-        <meta name="keywords" content="GM Gerenciador de marktplaces" />
-        <meta name="description" content="GM - Gerenciador Marktplaces">
-        <meta name="author" content="rodolfofonseca01@gmail.com">
-        <link rel="shortcut icon" type="image/x-icon" href="img/icone.ico">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-        <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800|Shadows+Into+Light"
-            rel="stylesheet" type="text/css">
 
-        <title>Gerenciador de Marktplace</title>
-        <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.css" />
-        <link rel="stylesheet" href="vendor/animate/animate.compat.css">
-        <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css" />
-        <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css" />
-        <link rel="stylesheet" href="vendor/magnific-popup/magnific-popup.css" />
-        <link rel="stylesheet" href="vendor/bootstrap-datepicker/css/bootstrap-datepicker3.css" />
-        <link rel="stylesheet" href="css/theme.css" />
-        <link rel="stylesheet" href="css/custom.css">
-        <script src="vendor/modernizr/modernizr.js"></script>
-        <script src="master/style-switcher/style.switcher.localstorage.js"></script>
-        <script src="js/sistema.js"></script>
-        <script src="js/sistema.js"></script>
-        <script src="js/alerta.js"></script>
-        <script src="js/userJs.js"></script>
+        <!-- <base href="../"> -->
+
+        <!-- begin::NexLink Meta Basic -->
+        <meta charset="utf-8">
+        <meta name="theme-color" content="#5955D1">
+        <meta name="robots" content="index, follow">
+        <meta name="author" content="Rodolfo Angelo Vieira Fonseca">
+        <meta name="format-detection" content="telephone=no">
+        <!-- <meta name="keywords"
+            content="Bootstrap Admin Template, CRM Dashboard, Admin Panel, Bootstrap 5 Dashboard, Project Management, Analytics Template, Responsive Admin">
+        <meta name="description"
+            content="NexLink is a modern Bootstrap 5 CRM Admin Dashboard Template designed for managing sales, analytics, projects, and team performance with clean UI, responsive layout, and prebuilt pages."> -->
+        <!-- end::NexLink Meta Basic -->
+
+        <!-- begin::NexLink Meta Social -->
+        <!-- <meta property="og:url" content="https://nexlink.layoutdrop.com/demo/">
+        <meta property="og:site_name" content="NexLink | CRM Admin Dashboard Template">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="en_US">
+        <meta property="og:title" content="NexLink | CRM Admin Dashboard Template">
+        <meta property="og:description"
+            content="NexLink is a modern Bootstrap 5 CRM Admin Dashboard Template designed for managing sales, analytics, projects, and team performance with clean UI, responsive layout, and prebuilt pages.">
+        <meta property="og:image" content="https://nexlink.layoutdrop.com/demo/preview.png"> -->
+        <!-- end::NexLink Meta Social -->
+
+        <!-- begin::NexLink Meta Twitter -->
+        <!-- <meta name="twitter:card" content="summary">
+        <meta name="twitter:url" content="https://nexlink.layoutdrop.com/demo/">
+        <meta name="twitter:creator" content="@layoutdrop">
+        <meta name="twitter:title" content="NexLink | CRM Admin Dashboard Template">
+        <meta name="twitter:description"
+            content="NexLink is a modern Bootstrap 5 CRM Admin Dashboard Template designed for managing sales, analytics, projects, and team performance with clean UI, responsive layout, and prebuilt pages."> -->
+        <!-- end::NexLink Meta Twitter -->
+
+        <!-- begin::NexLink Website Page Title -->
+        <title>GM | Gerenciador de marketplace</title>
+        <!-- end::NexLink Website Page Title -->
+
+        <!-- begin::NexLink Mobile Specific -->
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <!-- end::NexLink Mobile Specific -->
+
+        <!-- begin::NexLink Favicon Tags -->
+        <link rel="icon" type="image/ico" href="img/icone.ico">
+        <!-- <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png"> -->
+        <!-- end::NexLink Favicon Tags -->
+
+        <!-- begin::NexLink Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+            rel="stylesheet">
+        <!-- end::NexLink Google Fonts -->
+
+        <!-- begin::NexLink Required Stylesheet -->
+        <link rel="stylesheet" href="assets/libs/flaticon/css/all/all.css">
+        <link rel="stylesheet" href="assets/libs/lucide/lucide.css">
+        <link rel="stylesheet" href="assets/libs/fontawesome/css/all.min.css">
+        <link rel="stylesheet" href="assets/libs/simplebar/simplebar.css">
+        <link rel="stylesheet" href="assets/libs/node-waves/waves.css">
+        <link rel="stylesheet" href="assets/libs/bootstrap-select/css/bootstrap-select.min.css">
+        <!-- end::NexLink Required Stylesheet -->
+
+        <!-- begin::NexLink CSS Stylesheet -->
+        <link rel="stylesheet" href="assets/css/styles.css">
+        <!-- end::NexLink CSS Stylesheet -->
+
+
+
     </head>
 
     <body>
-    <div class="loader-modal" id="loader">
-			<div class="spinner-grow text-light m-2" role="status">
-				<span class="visually-hidden">Carregando...</span>
-			</div>
-		</div>
-        <section class="body-sign">
-            <div class="center-sign">
-                <a class="logo float-start">
-                    <img src="img/logo.png" height="70" alt="GM" />
-                </a>
-                <div class="panel card-sign">
-                    <div class="card-title-sign mt-3 text-end">
-                        <h2 class="title text-uppercase font-weight-bold m-0"><i
-                                class="bx bx-user-circle me-1 text-6 position-relative top-5"></i> Login</h2>
+        <div class="page-layout">
+
+            <div class="auth-wrapper min-vh-100 px-2">
+                <div class="row g-0 min-vh-100">
+                    <div class="col-xl-5 col-lg-6 ms-auto px-sm-4 align-self-center py-4 d-none d-lg-block">
+                        <img src="assets/images/auth/vector2.svg" alt="" class="img-fluid">
                     </div>
-                    <div class="card-body">
-                        <div class="form-group mb-3">
-                            <label>Email</label>
-                            <div class="input-group">
-                                <input type="email" class="form-control form-control-lg" id="email_usuario" />
-                                <span class="input-group-text">
-                                    <i class="bx bx-user text-4"></i>
-                                </span>
+                    <div class="col-xl-5 col-lg-6 ms-auto px-sm-4 align-self-center py-4">
+                        <div class="card card-body p-4 p-sm-5 maxw-450px m-auto rounded-4">
+                            <!-- <div class="mb-4 text-center">
+                                <a href="/" aria-label="NexLink logo">
+                                    <img class="visible-light" src="img/icone_40x40.ico" alt="GM logo">
+                                </a>
+                            </div> -->
+                            <div class="text-center mb-4">
+                                <h5 class="mb-1">Gerenciador de Marketplaces</h5>
+                                <p>Login para acessar suas vendas</p>
                             </div>
-                        </div>
-                        <div class="form-group mb-3">
-                            <div class="clearfix">
-                                <label class="float-start">Senha</label>
-                                <a href="pages-recover-password.html" class="float-end">Esqueceu a senha?</a>
-                            </div>
-                            <div class="input-group">
-                                <input type="password" class="form-control form-control-lg" id="senha_usuario" />
-                                <span class="input-group-text">
-                                    <i class="bx bx-lock text-4"></i>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-8">
-                                <div class="checkbox-custom checkbox-default">
-                                    <input id="RememberMe" name="rememberme" type="checkbox" />
-                                    <label for="RememberMe">Lembrar Credenciais</label>
+                            <form action="login_sistema" method="POST">
+                                <div class="mb-4">
+                                    <label class="form-label" for="loginEmail">Email do usuário</label>
+                                    <input type="email" class="form-control" id="loginEmail" placeholder="info@example.com" name="email_usuario">
                                 </div>
-                            </div>
-                            <div class="col-sm-4 text-end">
-                                <button type="submit" class="btn btn-secondary mt-2" onclick="login_usuario();">Logar</button>
-                            </div>
+                                <div class="mb-4">
+                                    <label class="form-label" for="loginPassword">Senha</label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control password-input" id="loginPassword"
+                                            placeholder="********" name="senha_usuario">
+                                        <button type="button" id="togglePassword" class="toggle-password"
+                                            aria-pressed="false" aria-label="Show password" title="Show password">
+                                            <i class="close fi fi-rr-eye-crossed" aria-hidden="true"></i>
+                                            <i class="open fi fi-rr-eye" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                                            <label class="form-check-label" for="rememberMe"> Lembrar Senha</label>
+                                        </div>
+                                        <a href="authentication/forgot-password-basic.html">Esqueci a senha</a>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <button type="submit" value="Submit"
+                                        class="btn btn-primary waves-effect waves-light w-100">Entrar no sistema</button>
+                                </div>
+                                <p class="mb-5 text-center">Não possui conta? <a
+                                        href="authentication/register-basic.html">Cadastrar-se</a>
+                                </p>
+                                <!-- <div class="border-bottom position-relative my-4 text-center">
+                                    <span class="px-3 position-absolute translate-middle top-50 start-50 bg-body">Or
+                                        Continue With</span>
+                                </div>
+                                <button type="submit" class="btn btn-light waves-effect waves-light w-100">
+                                    <img src="assets/images/icons/google.svg" alt="" class="me-1"> Login with Google
+                                </button> -->
+                            </form>
                         </div>
-                        <p class="text-center">Não possui conta? <a onclick="cadastro();"
-                                style="cursor: pointer;">Cadastre-se!</a></p>
                     </div>
                 </div>
-                <p class="text-center text-muted mt-3 mb-3">&copy; Copyright 2026. Todos os direitos reservados.</p>
             </div>
-        </section>
-        <script>
-            /**
-             * Função responsável por abrir o formulário para cadastro de novos usuários no sistema
-             */
-            function cadastro() {
-                window.location.href = sistema.url('/cadastro_usuario');
-            }
 
-            /**
-             * Função responsável por realizar o login no sistema
-             */
-            function login_usuario(){
-                let email_usuario = document.querySelector('#email_usuario').value;
-                let senha_usuario = document.querySelector('#senha_usuario').value;
-
-                if(email_usuario == '' || senha_usuario == ''){
-                    Swal.fire({'icon': 'error', 'title':'Erro', 'text':'Informe o email ou senha para continuar o login.'});
-                    return;
-                }
-
-                sistema.request.post('/login_sistema', {'email_usuario':email_usuario, 'senha_usuario':senha_usuario}, function(retorno){
-
-                console.log(retorno);
-
-                    if(retorno.dados.status == true){
-                        sistema.request.post('/dashboard', {'usuario':retorno.usuario, 'empresa':retorno.empresa});
-                    }
-                });
-            }
-        </script>
-        <script src="vendor/jquery/jquery.js"></script>
-        <script src="vendor/jquery-browser-mobile/jquery.browser.mobile.js"></script>
-        <script src="vendor/jquery-cookie/jquery.cookie.js"></script>
-        <script src="master/style-switcher/style.switcher.js"></script>
-        <script src="vendor/popper/umd/popper.min.html"></script>
-        <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-        <script src="vendor/bootstrap-datepicker/js/bootstrap-datepicker.js"></script>
-        <script src="vendor/common/common.js"></script>
-        <script src="vendor/nanoscroller/nanoscroller.js"></script>
-        <script src="vendor/magnific-popup/jquery.magnific-popup.js"></script>
-        <script src="vendor/jquery-placeholder/jquery.placeholder.js"></script>
-        <script src="js/theme.js"></script>
-        <script src="js/custom.js"></script>
-        <script src="js/theme.init.js"></script>
-        <script>
-            document.querySelector("#loader").style.display = "none";
-        </script>
+        </div>
+        <!-- begin::NexLink Page Scripts -->
+        <script src="assets/libs/global/global.min.js"></script>
+        <script src="assets/js/appSettings.js"></script>
+        <script src="assets/js/main.js"></script>
+        <!-- end::NexLink Page Scripts -->
     </body>
 
     </html>

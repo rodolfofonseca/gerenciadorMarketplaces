@@ -105,8 +105,6 @@ class Usuario implements ModelInterface{
             $this->codigo_empresa = (int) intval($retorno_empresa['retorno']['id'], 10);
         }
 
-        // return (array) ['id' => $this->codigo_empresa, 'dados' => $retorno_empresa];
-
         if($this->codigo_empresa != 0){
             $retorno_usuario = (array) model_insert((string) $this->tabela(), (array) $this->montar_array(), false, 'codigo_usuario');
 
@@ -127,10 +125,11 @@ class Usuario implements ModelInterface{
         $retorno_usuario = (array) $this->pesquisar((array) ['filtro' => ['where' => [['email_usuario', '==', $this->email_usuario]]]]);
 
         if(empty($retorno_usuario) == false){
+            if($retorno_usuario['status_usuario'] == false){
+                return (array) ['status' => (bool) false];
+            }
+            
             $retorno_senha = (bool) password_verify($dados['senha_usuario'], $retorno_usuario['senha_usuario']);
-
-            // $retorno_senha = true;
-            //CORRIGIR O LOGIN DEPOIS
 
             if($retorno_senha == true){
                 $objeto_empresa = new Empresa();

@@ -21,12 +21,14 @@ class CategoriaProduto{
     - codigo_empresa int
     - descricao_categoria_produto varchar 20
     - status_categoria_produto bool
+    - data_cadastro timestamp
 }
 
 class Produto{
     - codigo_produto serial
     - codigo_empresa int
     - codigo_categoria_produto int
+    - sku_produto varchar 50
     - nome_produto varchar 50
     - descricao_produto text
     - valor_compra numeric 10,2
@@ -35,40 +37,40 @@ class Produto{
     - status_produto bool
 }
 
-class Loja{
+%% class Loja{
 
-}
+%% }
 
-class MovimentacaEstoque{
+%% class MovimentacaEstoque{
 
-}
+%% }
 
-class Anuncio{
+%% class Anuncio{
 
-}
+%% }
 
-class Venda{
+%% class Venda{
 
-}
+%% }
 
-class VendaItem{
+%% class VendaItem{
 
-}
+%% }
 
 Empresa -- Usuario
-Empresa -- Anuncio
+%% Empresa -- Anuncio
 Empresa -- Produto
-Empresa -- Loja
+%% Empresa -- Loja
 Empresa -- CategoriaProduto
 
 CategoriaProduto -- Produto
 
-Produto -- Anuncio
-Produto -- MovimentacaEstoque
+%% Produto -- Anuncio
+%% Produto -- MovimentacaEstoque
 
-Loja -- Venda
+%% Loja -- Venda
 
-Venda -- VendaItem
+%% Venda -- VendaItem
 
-VendaItem -- Produto
-VendaItem -- Anuncio
+%% VendaItem -- Produto
+%% VendaItem -- Anuncio
