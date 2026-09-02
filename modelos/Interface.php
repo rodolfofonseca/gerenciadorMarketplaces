@@ -12,22 +12,22 @@ interface ModelInterface
      * @param array $dados
      * @return void
      */
-
     public function colocar_dados($dados);
+    
     /**
      * Função responsável por salvar no banco de dados os dados
      * @param array $dados
      * @return mixed
      */
-
     public function salvar_dados($dados);
+    
     /**
      * Função responsável por pesquisar os dados no banco de dados
      * @param array $filtro
      * @return array
      */
-
     public function pesquisar($filtro);
+    
     /**
      * Função responsável por pesquisar os ddos no banco de dados
      * @param array $filtro

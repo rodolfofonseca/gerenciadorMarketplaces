@@ -11,15 +11,20 @@ router_add('salvar_dados_categoria_produto', function () {
     echo json_encode(['status' => (bool) $objeto_categoria_produto->salvar_dados($_REQUEST)], JSON_UNESCAPED_UNICODE);
 });
 
+/**
+ * Rota responsável por pesquisar todas as categorias do produto
+ */
 router_add('pesquisar_todas_categoria_produtos', function () {
     $objeto_categoria_produto = new CategoriaProduto();
     $retorno = (array) [];
+    $filtro_montando = (array) [];
 
     $codigo_empresa = (int) (isset($_REQUEST['codigo_empresa']) ? (int) intval($_REQUEST['codigo_empresa'], 10) : 0);
+    $status_categoria = (bool) (isset($_REQUEST['status_categoria']) ? (bool) filter_var($_REQUEST['status_categoria'], FILTER_VALIDATE_BOOLEAN):true);
+
+    array_push($filtro_montando, ['status_categoria_produto', '==', (bool) $status_categoria]);
 
     if ($codigo_empresa != 0) {
-        $filtro_montando = (array) [];
-
         array_push($filtro_montando, ['codigo_empresa', '==', (int) $codigo_empresa]);
 
         $filtro = (array) ['filtro' => (array) ['where' => (array) $filtro_montando], 'ordenacao' => (array) [['descricao_categoria_produto', 'ASC']], 'limite' => (int) 0];

@@ -74,10 +74,13 @@ define('AVATAR_USUARIO', $_SESSION['avatar_usuario']);
     <script src="js/alerta.js"></script>
     <script src="js/sistema.js?v=<?php echo fileatime('js/sistema.js'); ?>"></script>
     <script src="js/userJs.js?v=<?php echo fileatime('js/userJs.js'); ?>"></script>
+    <script src="js/mensagens.js?v=<?php echo fileatime('js/mensagens.js'); ?>"></script>
 </head>
 
 <body>
-
+    <script>
+        const CODIGO_EMPRESA = "<?php echo CODIGO_EMPRESA; ?>";  
+    </script>
     <div class="loader-modal" id="loader">
         <div class="spinner-grow text-light m-2" role="status">
             <span class="visually-hidden">Carregando...</span>
@@ -391,6 +394,12 @@ define('AVATAR_USUARIO', $_SESSION['avatar_usuario']);
                             <i class="fi fi-rr-box"></i>
                         </a>
                     </li>
+                    <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Anúncios">
+                        <a class="menu-link" href="#anunciosTab" role="tab" aria-controls="anunciosTab"
+                            aria-selected="true" data-bs-toggle="tab">
+                            <i class="fi fi-rr-shop"></i>
+                        </a>
+                    </li>
                 </ul>
             </div>
             <div class="app-tab-content">
@@ -440,6 +449,35 @@ define('AVATAR_USUARIO', $_SESSION['avatar_usuario']);
                                             <span class="menu-label">Categorias</span>
                                         </a>
                                     </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="appMenubarTabsContent">
+                        <div class="tab-pane fade show" id="anunciosTab" role="tabpanel" tabindex="0">
+                            <nav class="app-navbar" data-simplebar>
+                                <ul class="side-menubar">
+                                    <li class="menu-heading">
+                                        <span class="menu-label">Anúncios</span>
+                                    </li>
+                                    <li class="menu-item">
+                                        <a class="menu-link" href="/listar_anuncios" role="button">
+                                            <i class="fi fi-rr-shop"></i>
+                                            <span class="menu-label">Anúncios</span>
+                                        </a>
+                                    </li>
+                                    <!-- <li>
+                                        <div class="menu-divider"></div>
+                                    </li>
+                                    <li class="menu-heading">
+                                        <span class="menu-label">Categorias</span>
+                                    </li>
+                                    <li class="menu-item">
+                                        <a class="menu-link" href="/listar_categoria_produtos" role="button">
+                                            <i class="fi fi-rr-tags"></i>
+                                            <span class="menu-label">Categorias</span>
+                                        </a>
+                                    </li> -->
                                 </ul>
                             </nav>
                         </div>

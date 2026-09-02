@@ -41,6 +41,9 @@
 .push-11 {
   margin-left: 91.666667%;
 }
+.push-12 {
+  margin-left:100%;
+}
 
 .botao_vertical_linha {
   margin-top: 30px !important;
@@ -113,12 +116,17 @@
 }
 
 .valor-credito {
-  color: #198754;
+  color: #198754 !important;
   font-weight: bold;
 }
 
 .valor-debito {
-  color: #dc3545;
+  color: #dc3545 !important;
+  font-weight: bold;
+}
+
+.valor-warning{
+  color:darkorange !important;
   font-weight: bold;
 }
 

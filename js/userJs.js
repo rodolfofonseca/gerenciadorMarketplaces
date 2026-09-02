@@ -89,8 +89,27 @@ function validar_retorno(retorno, endereco = '', versao = 0, rota = 'index') {
     } else {
       this.Swal.fire({ title: "FALHA NA OPERAÇÃO!", text: "Erro durante o processo, tente mais tarde!", icon: "error" });
     }
-  } else {
+  } else if(versao == 1){
     this.Swal.fire({ title: retorno.titulo, text: retorno.mensagem, icon: retorno.icone });
+  }else if(versao == 2){
+    if(retorno.status == true){
+      Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+          toast.onmouseenter = Swal.stopTimer;
+          toast.onmouseleave = Swal.resumeTimer;
+        }
+      }).fire({
+        icon: "success",
+        title: retorno.mensagem
+      });
+    }else{
+      this.Swal.fire({ title: "FALHA NA OPERAÇÃO!", text: retorno.mensagem, icon: "error" });
+    }
   }
 
   if (endereco != '' && retorno.status == true) {
@@ -354,4 +373,12 @@ function gerar_botao_acao(){
   botao_acao.appendChild(i);
 
   return botao_acao;
+}
+
+/**
+ * Função responsável por redirecionar o usuário para a rota desejava
+ * @param {string} endereco 
+ */
+function voltar(endereco){
+  window.location.href = sistema.url('/'+endereco);
 }

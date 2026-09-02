@@ -5,6 +5,7 @@ require_once 'categoria_produto.php';
 require_once 'dashboard.php';
 require_once 'usuario.php';
 require_once 'produto.php';
+require_once 'anuncio.php';
 
 /**
  * Rota resposável por apresentar a mensagem de erro 4004 quando alguma rota não está pronta

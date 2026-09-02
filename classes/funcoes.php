@@ -31,7 +31,8 @@ function sql_operator(string $operator): string
         '<' => '<',
         '>=' => '>=',
         '<=' => '<=',
-        'LIKE' => 'LIKE'
+        'LIKE' => 'LIKE',
+        'like' => 'LIKE'
     ];
 
     if (!isset($operators[$operator])) {
@@ -66,6 +67,11 @@ function sql_build_where(array $filtro = []): array
         $operador = sql_operator($operador);
 
         $param = "where_{$i}";
+
+        if ($operador === 'LIKE' || $operador === 'like') {
+            $operador = 'ILIKE';
+            $valor = '%' . trim($valor, '%') . '%';
+        }
 
         $where[] = "{$campo} {$operador} :{$param}";
         $params[$param] = $valor;
@@ -113,12 +119,12 @@ function sql_execute(string $sql, array $params = [], $retornar_id = false)
 
     $stmt->execute();
 
-    if($retornar_id == false){
+    if ($retornar_id == false) {
         return [
             'pdo' => $pdo,
             'stmt' => $stmt
         ];
-    }else{
+    } else {
         $id = $pdo->lastInsertId();
         return [
             'pdo' => $pdo,
@@ -326,12 +332,12 @@ function model_all(
         if ($limite !== null && $limite > 0) {
             $sql .= ' LIMIT ' . (int) $limite;
         }
-        // file_put_contents('json.json', json_encode(['sql' => $sql, 'dados' => $filtro]));
         $exec = sql_execute(
             $sql,
             $where['params']
         );
 
+        // file_put_contents('funcoes.json', json_encode(['sql' => $sql, 'dados' => $filtro]));
         return $exec['stmt']->fetchAll(
             PDO::FETCH_ASSOC
         );
@@ -501,7 +507,7 @@ function model_count(string $tabela, array $filtro = [], string $campo = '*'): i
 
                     case 'like':
                         $where_sql[] = "{$campo_where} ILIKE :{$param}";
-                        $params[$param] = $valor;
+                        $params[$param] = '%' . trim($valor, '%') . '%';
                         break;
 
                     case 'in':
@@ -571,6 +577,7 @@ function model_count(string $tabela, array $filtro = [], string $campo = '*'): i
 function model_query(string $sql, array $params = []): array
 {
     try {
+        // file_put_contents('json.json', json_encode(['sql' => $sql, 'params' => $params]));
 
         $pdo = conectarPostgres();
 
@@ -585,7 +592,7 @@ function model_query(string $sql, array $params = []): array
                 $stmt->bindValue(":{$param}", $valor, PDO::PARAM_INT);
 
             } elseif (is_float($valor)) {
-                $stmt->bindValue(":{$param}", (string)$valor, PDO::PARAM_STR);
+                $stmt->bindValue(":{$param}", (string) $valor, PDO::PARAM_STR);
 
             } elseif (is_null($valor)) {
                 $stmt->bindValue(":{$param}", null, PDO::PARAM_NULL);
@@ -594,6 +601,7 @@ function model_query(string $sql, array $params = []): array
                 $stmt->bindValue(":{$param}", $valor, PDO::PARAM_STR);
             }
         }
+
 
         $stmt->execute();
 
@@ -613,12 +621,13 @@ function model_query(string $sql, array $params = []): array
  * @param mixed $hora
  * @return string
  */
-function convert_date($data, $hora = false){
+function convert_date($data, $hora = false)
+{
     $data = new DateTime($data);
 
-    if($hora == true){
+    if ($hora == true) {
         return $data->format('d/m/Y H:i:s');
-    }else{
+    } else {
         return $data->format('d/m/Y');
     }
 }

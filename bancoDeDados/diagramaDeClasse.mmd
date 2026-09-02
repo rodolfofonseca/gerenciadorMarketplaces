@@ -29,48 +29,53 @@ class Produto{
     - codigo_empresa int
     - codigo_categoria_produto int
     - sku_produto varchar 50
-    - nome_produto varchar 50
+    - nome_produto varchar 150
     - descricao_produto text
     - valor_compra numeric 10,2
     - valor_venda numeric 10,2
     - foto_produto text
     - status_produto bool
+    - data_cadastro timestamp
+    - data_atualizacao timestamp
 }
 
-%% class Loja{
+class ProdutoComposicao{
+    - codigo_produto_composicao serial
+    - codigo_produto int
+    - codigo_composicao int
+    - quantidade_item int
+}
 
-%% }
+class Anuncio{
+    - codigo_anuncio serial
+    - codigo_empresa int
+    - sku_anuncio varchar 50
+    - mlb_anuncios varchar 20
+    - mlbu_anuncio varchar 20
+    - titulo_anuncio varchar 60
+    - preco_venda numeric 10,2
+    - estoque_atual int
+    - quantidade_venda int
+    - data_cadastro timestamp
+    - data_alteracao timestamp
+    - condicao_produto varchar 5
+    - link_produto text
+    - forma_envio varchar 10
+}
 
-%% class MovimentacaEstoque{
-
-%% }
-
-%% class Anuncio{
-
-%% }
-
-%% class Venda{
-
-%% }
-
-%% class VendaItem{
-
-%% }
+class FotoAnuncio{
+    - codigo_foto_anuncio serial
+    - codigo_anuncio int
+    - foto_anuncio text
+}
 
 Empresa -- Usuario
-%% Empresa -- Anuncio
 Empresa -- Produto
-%% Empresa -- Loja
 Empresa -- CategoriaProduto
+Empresa -- Anuncio
 
 CategoriaProduto -- Produto
 
-%% Produto -- Anuncio
-%% Produto -- MovimentacaEstoque
+Anuncio -- FotoAnuncio
 
-%% Loja -- Venda
-
-%% Venda -- VendaItem
-
-%% VendaItem -- Produto
-%% VendaItem -- Anuncio
+Produto -- ProdutoComposicao

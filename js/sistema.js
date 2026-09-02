@@ -268,6 +268,24 @@ var sistema = (function (window) {
 
             return tabela;
         }),
+        base64_para_foto: (function (base64, nomeArquivo = 'foto.jpg') {
+            const partes = base64.split(',');
+
+            const mime = partes[0].match(/:(.*?);/);
+            const tipo = mime ? mime[1] : 'image/jpeg';
+
+            const dados = atob(partes.length > 1 ? partes[1] : partes[0]);
+
+            const bytes = new Uint8Array(dados.length);
+
+            for (let i = 0; i < dados.length; i++) {
+                bytes[i] = dados.charCodeAt(i);
+            }
+
+            return new File([bytes], nomeArquivo, {
+                type: tipo
+            });
+        }),
         gerar_td: (function (classe, texto, tipo = '', colspan = false, valor_colpan = '', title = '') {
             let coluna = document.createElement('td');
 
@@ -302,13 +320,17 @@ var sistema = (function (window) {
 
             return texto.slice(0, tamanho) + '...';
         },
-        gerar_botao: (function (id_botao, texto, classe, funcao = '') {
+        gerar_botao: (function (id_botao, texto, classe, funcao = '', i = '') {
             let button = document.createElement('button');
 
             button.id = id_botao;
-            button.textContent = texto;
 
-            button.classList.add('custom-radius');
+            if (i != '') {
+                button.appendChild(i);
+                button.appendChild(document.createTextNode(' ' + texto));
+            } else {
+                button.textContent = texto;
+            }
 
             for (let contador = 0; contador < classe.length; contador++) {
                 button.classList.add(classe[contador]);
