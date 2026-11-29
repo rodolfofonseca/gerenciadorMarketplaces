@@ -22,6 +22,9 @@ class Produto implements ModelInterface
     private mixed $mensagens;
     private array $produtos_composicao;
 
+
+    //TIPO_PRODUTO = FALSE = SIMPLES
+    //TIPO_PRODUTO = TRUE = COMPOSTO
     public function __construct()
     {
         $this->mensagens = new Mensagens();

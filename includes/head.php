@@ -400,6 +400,15 @@ define('AVATAR_USUARIO', $_SESSION['avatar_usuario']);
                             <i class="fi fi-rr-shop"></i>
                         </a>
                     </li>
+                    <?php
+                    if($_SESSION['funcao_usuario'] == 'ADMINISTRADOR MASTER'){
+                        echo "<li class='nav-item' data-bs-toggle='tooltip' data-bs-placement='right' data-bs-title='Plataformas'>";
+                        echo "<a class='menu-link' href='#plataformasTab' role='tab' aria-controls='plataformasTab' aria-selected='true' data-bs-toggle='tab'>";
+                        echo "<i class='fi fi-rr-laptop'></i>";
+                        echo "</a>";
+                        echo "</li>";
+                    }
+                    ?>
                 </ul>
             </div>
             <div class="app-tab-content">
@@ -482,6 +491,27 @@ define('AVATAR_USUARIO', $_SESSION['avatar_usuario']);
                             </nav>
                         </div>
                     </div>
+                    <?php
+                    if($_SESSION['funcao_usuario'] == 'ADMINISTRADOR MASTER'){
+                        echo "<div class='tab-content' id='appMenubarTabsContent'>";
+                        echo "<div class='tab-pane fade show' id='plataformasTab' role='tabpanel' tabindex='0'>";
+                        echo "<nav class='app-navbar' data-simplebar>";
+                        echo "<ul class='side-menubar'>";
+                        echo "<li class='menu-heading'>";
+                        echo "<span class='menu-label'>Plataformas</span>";
+                        echo "</li>";
+                        echo "<li class='menu-item'>";
+                        echo "<a class='menu-link' href='/listar_plataformas' role='button'>";
+                        echo "<i class='fi fi-rr-laptop'></i>";
+                        echo "<span class='menu-label'>Plataformas</span>";
+                        echo "</a>";
+                        echo "</li>";
+                        echo "</ul>";
+                        echo "</nav>";
+                        echo "</div>";
+                        echo "</div>";
+                    }
+                    ?>
                     <!-- <div class="card card-gradient mx-3 d-none d-xl-block">
                         <div class="card-body">
                             <h5>Upgrade to Pro</h5>

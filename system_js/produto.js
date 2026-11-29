@@ -407,8 +407,6 @@ async function pesquisar_dados_produto() {
                     i.classList.add('fa-solid');
                     i.classList.add('fa-box');
 
-                    console.log(produto_composicao);
-
                     linha.appendChild(sistema.gerar_td(['text-center'], produto_composicao.quantidade_item, 'inner'));
                     linha.appendChild(sistema.gerar_td(['text-center'], sistema.gerar_botao('botao_remover_item_composicao_' + QUANTIDADE_ITEM_COMPOSICAO, 'EXCLUIR', ['btn', 'btn-danger'], function remover_item() { excluir_item_composicao(id_linha); }, i), 'append'));
 

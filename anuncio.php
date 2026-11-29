@@ -10,14 +10,39 @@ router_add('pesquisar_anuncios', function(){
     $objeto_anuncio = new Anuncio();
     $objeto_foto_anuncio = new FotoAnuncio();
 
-    $filtro = (array) ['filtro' => (array) [], 'ordenacao' => (array) [['data_cadastro', 'DESC']], 'limite'=> 0];
+    $filtro = (array) ['filtro' => (array) [], 'ordenacao' => (array) [], 'limite'=> 0];
     $filtro_montando = (array) [];
     $retorno = (array) [];
 
     $codigo_empresa = (int) (isset($_REQUEST['codigo_empresa']) ? (int) intval($_REQUEST['codigo_empresa'], 10):0);
+    $mlb_anuncio = (string) (isset($_REQUEST['mlb_anuncio']) ? (string) $_REQUEST['mlb_anuncio']:'');
+    $sku_anuncio = (string) (isset($_REQUEST['sku_anuncio']) ? (string) $_REQUEST['sku_anuncio']:'');
+    $status_anuncio = (string) (isset($_REQUEST['status_anuncio']) ? (string) $_REQUEST['status_anuncio']:'');
+    $limite_pesquisa = (int) (isset($_REQUEST['limite_pesquisa']) ? (int) intval($_REQUEST['limite_pesquisa'], 10):10);
+    $ordenacao_pesquisa = (string) (isset($_REQUEST['ordenacao_pesquisa']) ? (string) $_REQUEST['ordenacao_pesquisa']:'QUANTIDADE_VENDAS');
 
     if($codigo_empresa != 0){
         array_push($filtro_montando, ['codigo_empresa', '==', $codigo_empresa]);
+
+        if($mlb_anuncio != ''){
+            array_push($filtro_montando, ['mlb_anuncio', '==', $mlb_anuncio]);
+        }
+
+        if($sku_anuncio != ''){
+            array_push($filtro_montando, ['sku_anuncio', '==', $sku_anuncio]);
+        }
+
+        if($status_anuncio != ''){
+            array_push($filtro_montando, ['status_anuncio', '==', filter_var($status_anuncio, FILTER_VALIDATE_BOOLEAN)]);
+        }
+
+        if($ordenacao_pesquisa != ''){
+            if($ordenacao_pesquisa == 'QUANTIDADE_VENDAS'){
+                $filtro['ordenacao'] = [['quantidade_venda', 'DESC']];
+            }
+        }
+
+        $filtro['limite'] = (int) $limite_pesquisa;
 
         $filtro['filtro'] = (array) ['where' => $filtro_montando];
 
@@ -92,6 +117,45 @@ router_add('listar_anuncios', function () {
                                     </div> -->
                                 </div>
                                 <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-3 text-center">
+                                            <label class="form-label">MLB</label>
+                                            <input type="text" class="form-control" id="mlb_anuncio" placeholder="MLB Anúncio">
+                                        </div>
+                                        <div class="col-3 text-center">
+                                            <label class="form-label">SKU</label>
+                                            <input type="text" class="form-control" id="sku_anuncio" placeholder="SKU anúncio">
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <label class="form-label">Status Anúncio</label>
+                                            <select class="form-control" id="status_anuncio">
+                                                <option value="">Todos</option>
+                                                <option value="1">ATIVO</option>
+                                                <option value="0">INATIVO</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <label class="form-label">Limite</label>
+                                            <select class="form-control" id="limite_pesquisa">
+                                                <option value="10">10 Anúncios</option>
+                                                <option value="20">20 Anúncios</option>
+                                                <option value="50">50 Anúncios</option>
+                                                <option value="100">100 Anúncios</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-2 text-center">
+                                            <label class="form-label">Ordenação</label>
+                                            <select class="form-control" id="ordenacao_pesquisa">
+                                                <option value="QUANTIDADE_VENDAS">Quantidade Vendas</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <br/>
+                                    <div class="row">
+                                        <div class="col-2 push-10">
+                                            <button class="btn btn-secondary" onclick="pesquisar_anuncio();"><i class="fa-solid fa-search"></i> Pesquisar</button>
+                                        </div>
+                                    </div>
                                     <div class="table-responsive">
                                         <table class="table table-striped table-border-bottom-0 mb-0" id="tabela_anuncios">
                                             <thead>
@@ -103,6 +167,7 @@ router_add('listar_anuncios', function () {
                                                     <th class="minw-100px">QTD. VENDA</th>
                                                     <th class="minw-100px">VALOR</th>
                                                     <th class="minw-100px">ENVIO</th>
+                                                    <th class="minw-100ox">STATUS</th>
                                                     <th class="text-end">AÇÃO</th>
                                                 </tr>
                                             </thead>

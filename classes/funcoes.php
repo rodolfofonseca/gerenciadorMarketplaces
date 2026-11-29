@@ -162,6 +162,8 @@ function model_insert(
             implode(', ', $placeholders),
             sql_identifier($campo_id)
         );
+
+        // var_dump(['parametros' => $dados, 'sql' => $sql, 'retorno' => '$retorno', 'return_type' => $return_type]);
         // file_put_contents('json.json', json_encode(['parametros' => $dados, 'sql' => $sql, 'retorno' => '$retorno', 'return_type' => $return_type]));
 
         $retorno = sql_execute($sql, $dados, true);
